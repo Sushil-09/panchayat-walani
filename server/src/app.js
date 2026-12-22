@@ -12,9 +12,8 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  if (env.isProd) {
-    app.set('trust proxy', 1);
-  }
+  // Trust the upstream proxy (Vercel -> Render) before cookies, rate limiting, and CSRF checks
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -29,6 +28,7 @@ export function createApp() {
     })
   );
 
+  // CORS restricted to the exact configured client origin(s) with credentials
   app.use(
     cors({
       origin(origin, callback) {
@@ -45,6 +45,7 @@ export function createApp() {
   );
 
   app.use(morgan(env.isProd ? 'combined' : 'dev'));
+  // cookie-parser must run before any route using csrfProtection or requireAdmin
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));

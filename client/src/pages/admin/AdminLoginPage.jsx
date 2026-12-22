@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { ensureCsrfToken } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 
@@ -12,6 +13,13 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Prime the CSRF cookie and header token as soon as the login page loads.
+  useEffect(() => {
+    ensureCsrfToken(true).catch(() => {
+      // Request interceptor will retry automatically on submit if needed.
+    });
+  }, []);
 
   if (loading) {
     return (

@@ -9,6 +9,8 @@ import { CSRF_COOKIE_NAME, issueCsrfToken } from '../middleware/csrf.js';
 import { env } from '../config/env.js';
 
 export async function getCsrfToken(req, res) {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.set('Pragma', 'no-cache');
   const csrfToken = issueCsrfToken(req, res);
   res.json({ csrfToken });
 }

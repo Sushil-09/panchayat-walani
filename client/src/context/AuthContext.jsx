@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { apiRequest, setCsrfToken } from '../api/client.js';
+import { apiClient, apiRequest, setCsrfToken } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
@@ -10,9 +10,16 @@ export function AuthProvider({ children }) {
   const checkSession = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiRequest('/api/auth/me');
-      setAdmin(data.admin);
-      if (data.csrfToken) setCsrfToken(data.csrfToken);
+      // Treat 401 from initial /api/auth/me as "not logged in" without logging an error.
+      const res = await apiClient.get('/auth/me', {
+        validateStatus: (status) => status === 200 || status === 401,
+      });
+      if (res.status === 200 && res.data?.admin) {
+        setAdmin(res.data.admin);
+        if (res.data.csrfToken) setCsrfToken(res.data.csrfToken);
+      } else {
+        setAdmin(null);
+      }
     } catch {
       setAdmin(null);
     } finally {
@@ -25,7 +32,7 @@ export function AuthProvider({ children }) {
   }, [checkSession]);
 
   const login = useCallback(async (email, password) => {
-    const data = await apiRequest('/api/auth/login', {
+    const data = await apiRequest('/auth/login', {
       method: 'POST',
       body: { email, password },
     });
@@ -35,7 +42,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      await apiRequest('/api/auth/logout', { method: 'POST' });
+      await apiRequest('/auth/logout', { method: 'POST' });
     } finally {
       setAdmin(null);
       setCsrfToken(null);
@@ -43,7 +50,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const changePassword = useCallback(async (payload) => {
-    const data = await apiRequest('/api/auth/change-password', {
+    const data = await apiRequest('/auth/change-password', {
       method: 'POST',
       body: payload,
     });

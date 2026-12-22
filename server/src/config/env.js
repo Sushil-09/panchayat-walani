@@ -6,16 +6,8 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_ORIGIN: z
-    .string()
-    .min(1)
-    .default('http://localhost:5173')
-    .transform((val) =>
-      val
-        .split(',')
-        .map((origin) => origin.trim().replace(/\/+$/, ''))
-        .filter(Boolean)
-    ),
+  CLIENT_URL: z.string().optional().default(''),
+  CLIENT_ORIGIN: z.string().optional().default(''),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().min(1).default('8h'),
@@ -43,8 +35,20 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+const rawOrigins = parsed.data.CLIENT_URL || parsed.data.CLIENT_ORIGIN || 'http://localhost:5173';
+const allowedOrigins = rawOrigins
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter((origin) => origin && origin !== '*');
+
+if (allowedOrigins.length === 0) {
+  console.error('❌ CLIENT_URL (or CLIENT_ORIGIN) must specify at least one exact origin (not "*").');
+  process.exit(1);
+}
+
 export const env = {
   ...parsed.data,
+  CLIENT_ORIGIN: allowedOrigins,
   isProd: parsed.data.NODE_ENV === 'production',
   cloudinaryConfigured: Boolean(
     parsed.data.CLOUDINARY_CLOUD_NAME &&

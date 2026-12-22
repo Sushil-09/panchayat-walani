@@ -6,10 +6,12 @@ export const AUTH_COOKIE_NAME = 'gp_token';
 const JWT_ISSUER = 'gp-walani-api';
 
 export function getCookieOptions({ httpOnly = true, maxAgeMs } = {}) {
+  // Requests are same-origin via the Vercel /api rewrite proxy in production
+  // and Vite dev proxy locally, so SameSite=Lax works cleanly everywhere.
   const options = {
     httpOnly,
-    secure: env.COOKIE_SECURE,
-    sameSite: env.COOKIE_SECURE ? 'none' : 'lax',
+    secure: env.isProd,
+    sameSite: 'lax',
     path: '/',
   };
   if (typeof maxAgeMs === 'number') {

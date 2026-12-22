@@ -21,7 +21,16 @@ export function csrfProtection(req, res, next) {
   const cookieToken = req.cookies?.[CSRF_COOKIE_NAME];
   const headerToken = req.get(CSRF_HEADER_NAME);
 
-  if (!cookieToken || !headerToken || typeof headerToken !== 'string') {
+  if (!cookieToken) {
+    console.warn(`[CSRF] ${req.method} ${req.originalUrl} rejected: missing cookie`);
+    return res.status(403).json({
+      message: 'Security token missing. Please refresh and try again.',
+      code: 'CSRF_MISSING',
+    });
+  }
+
+  if (!headerToken || typeof headerToken !== 'string') {
+    console.warn(`[CSRF] ${req.method} ${req.originalUrl} rejected: missing header`);
     return res.status(403).json({
       message: 'Security token missing. Please refresh and try again.',
       code: 'CSRF_MISSING',
@@ -32,6 +41,7 @@ export function csrfProtection(req, res, next) {
   const b = Buffer.from(headerToken);
 
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    console.warn(`[CSRF] ${req.method} ${req.originalUrl} rejected: token mismatch`);
     return res.status(403).json({
       message: 'Invalid security token. Please refresh and try again.',
       code: 'CSRF_INVALID',
