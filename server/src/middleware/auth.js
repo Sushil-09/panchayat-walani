@@ -66,7 +66,7 @@ export async function requireAdmin(req, res, next) {
     }
 
     const admin = await Admin.findById(payload.sub).select('-passwordHash');
-    if (!admin || admin.tokenVersion !== payload.tv) {
+    if (!admin || !admin.isActive || admin.tokenVersion !== payload.tv) {
       res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions({ httpOnly: true }));
       return res.status(401).json({
         message: 'Session is no longer valid. Please log in again.',

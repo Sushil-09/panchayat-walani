@@ -70,6 +70,17 @@ npm --prefix server run seed
 ```
 This script is **idempotent** — running it again will not overwrite existing admin accounts or edited site content. It seeds clearly marked placeholders (e.g., `[संख्या]`, `[फोन क्रमांक]`) with **no invented village data** and **no State Emblem of India**.
 
+### Creating or Disabling Additional Admin Accounts
+Use the CLI scripts from inside `/server` (or with `--prefix server`):
+```bash
+# Create a new admin with a random temporary password (forced change on first login)
+cd server && npm run create-admin -- --email=name@example.com --name="Full Name" --role=admin
+
+# Disable an admin account and revoke all active sessions immediately
+cd server && npm run disable-admin -- --email=name@example.com
+```
+The temporary password is printed **once** to the console — share it securely. On first login, the admin must set a new password (minimum 10 characters) before accessing the dashboard.
+
 ### 4. Start the development servers
 In two separate terminals:
 ```bash

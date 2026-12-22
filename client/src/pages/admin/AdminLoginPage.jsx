@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ensureCsrfToken } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function AdminLoginPage() {
-  const { isAuthenticated, loading, login } = useAuth();
+  const { isAuthenticated, admin, loading, login } = useAuth();
   const { t, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState(location.state?.success || '');
   const [submitting, setSubmitting] = useState(false);
 
   // Prime the CSRF cookie and header token as soon as the login page loads.
@@ -30,16 +32,26 @@ export default function AdminLoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/admin" replace />;
+    return (
+      <Navigate
+        to={admin?.mustChangePassword ? '/admin/force-password-change' : '/admin'}
+        replace
+      />
+    );
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
-      navigate('/admin', { replace: true });
+      const res = await login(email.trim(), password);
+      if (res?.admin?.mustChangePassword) {
+        navigate('/admin/force-password-change', { replace: true });
+      } else {
+        navigate('/admin', { replace: true });
+      }
     } catch (err) {
       setError(err.message || t('common.errorGeneric'));
     } finally {
@@ -65,6 +77,15 @@ export default function AdminLoginPage() {
             {t('accessibility.languageToggle')}
           </button>
         </div>
+
+        {successMsg && (
+          <div
+            role="status"
+            className="mb-4 rounded-md bg-green-50 border border-green-200 px-3 py-2.5 text-sm text-green-900"
+          >
+            {successMsg}
+          </div>
+        )}
 
         {error && (
           <div
@@ -104,6 +125,15 @@ export default function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-gov-indigo focus:ring-1 focus:ring-gov-indigo"
             />
+          </div>
+
+          <div className="flex justify-end">
+            <Link
+              to="/admin/forgot-password"
+              className="text-xs font-medium text-gov-indigo hover:text-gov-saffron hover:underline"
+            >
+              {t('admin.forgotPassword')}
+            </Link>
           </div>
 
           <button

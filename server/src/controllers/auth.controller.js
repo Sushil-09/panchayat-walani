@@ -7,6 +7,7 @@ import {
 } from '../middleware/auth.js';
 import { CSRF_COOKIE_NAME, issueCsrfToken } from '../middleware/csrf.js';
 import { env } from '../config/env.js';
+import { checkPasswordPolicy } from '../utils/passwordPolicy.js';
 
 export async function getCsrfToken(req, res) {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -20,7 +21,7 @@ export async function login(req, res, next) {
     const { email, password } = req.body;
     const admin = await Admin.findOne({ email }).select('+passwordHash');
 
-    if (!admin) {
+    if (!admin || !admin.isActive) {
       return res.status(401).json({
         message: 'Invalid email or password.',
         code: 'INVALID_CREDENTIALS',
@@ -85,8 +86,17 @@ export async function changePassword(req, res, next) {
       });
     }
 
+    const policyError = checkPasswordPolicy(newPassword, admin.email);
+    if (policyError) {
+      return res.status(400).json({
+        message: policyError,
+        code: 'WEAK_PASSWORD',
+      });
+    }
+
     admin.passwordHash = await Admin.hashPassword(newPassword);
     admin.passwordChangedAt = new Date();
+    admin.mustChangePassword = false;
     admin.tokenVersion += 1; // Revokes all older sessions
     await admin.save();
 

@@ -14,6 +14,8 @@ const adminSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['admin'], default: 'admin' },
+    isActive: { type: Boolean, default: true },
+    mustChangePassword: { type: Boolean, default: false },
     tokenVersion: { type: Number, default: 0 },
     lastLoginAt: { type: Date, default: null },
     passwordChangedAt: { type: Date, default: Date.now },

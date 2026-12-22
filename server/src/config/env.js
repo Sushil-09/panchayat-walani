@@ -23,6 +23,10 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
   CLOUDINARY_FOLDER: z.string().default('gp-walani'),
+  MAIL_API_KEY: z.string().optional().default(''),
+  MAIL_FROM_EMAIL: z.string().optional().default(''),
+  MAIL_FROM_NAME: z.string().optional().default('Gram Panchayat Walani'),
+  OTP_HMAC_SECRET: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
