@@ -56,6 +56,7 @@ export async function updateSiteContent(req, res, next) {
         email: sanitizePlainText(d.contact.email || ''),
         officeHours: cleanLocalized(d.contact.officeHours),
         mapEmbedUrl: (d.contact.mapEmbedUrl || '').trim(),
+        mapUrl: (d.contact.mapUrl || '').trim(),
       },
       lastUpdatedAt: new Date(),
     };

@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
 import { formatDate } from '../../utils/date.js';
 import { getEnvVillageName } from '../../utils/site.js';
+import LocationMap from '../common/LocationMap.jsx';
 
 export default function Footer() {
   const { t, lang, pickLocalized } = useLanguage();
@@ -21,10 +22,6 @@ export default function Footer() {
   ];
 
   const externalLinks = (siteContent?.importantLinks || []).slice(0, 4);
-  const safeMapUrl =
-    contact?.mapEmbedUrl && /^https:\/\//i.test(contact.mapEmbedUrl)
-      ? contact.mapEmbedUrl
-      : '';
 
   return (
     <footer className="bg-gov-indigo text-white mt-12 border-t-4 border-gov-green">
@@ -101,22 +98,7 @@ export default function Footer() {
           <h2 className="text-base font-bold text-gov-saffronLight mb-3">
             {t('footer.locationMap')}
           </h2>
-          {safeMapUrl ? (
-            <div className="overflow-hidden rounded-lg border border-white/20 aspect-[16/9] bg-gov-indigoDark">
-              <iframe
-                src={safeMapUrl}
-                title={t('footer.locationMap')}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full border-0"
-                allowFullScreen
-              />
-            </div>
-          ) : (
-            <div className="rounded-lg border border-dashed border-white/30 bg-gov-indigoDark/60 p-6 text-center text-xs text-white/75">
-              [नकाशा लिंक प्रशासन पॅनेलमधून जोडा]
-            </div>
-          )}
+          <LocationMap contact={contact} dark aspectClass="aspect-[16/9]" />
         </div>
       </div>
 

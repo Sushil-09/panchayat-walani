@@ -72,11 +72,25 @@ export const siteContentSchema = z.object({
     mapEmbedUrl: z
       .string()
       .trim()
+      .max(1500)
+      .optional()
+      .default('')
+      .refine(
+        (val) =>
+          !val || /^https:\/\/(?:www\.)?google\.com\/maps\/embed(?:\?|\/)/i.test(val),
+        {
+          message:
+            'Map embed URL must be a Google Maps embed link starting with https://www.google.com/maps/embed? (Google Maps → Share → Embed a map → copy the iframe src URL).',
+        }
+      ),
+    mapUrl: z
+      .string()
+      .trim()
       .max(1000)
       .optional()
       .default('')
       .refine((val) => !val || /^https:\/\//i.test(val), {
-        message: 'Map embed URL must start with https://',
+        message: 'Google Maps link must start with https://',
       }),
   }),
 });

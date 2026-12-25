@@ -4,6 +4,7 @@ import { publicApi } from '../../api/publicApi.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
 import StatusBanner from '../../components/common/StatusBanner.jsx';
+import LocationMap from '../../components/common/LocationMap.jsx';
 
 const emptyForm = { name: '', phone: '', email: '', subject: '', message: '' };
 
@@ -16,10 +17,6 @@ export default function ContactPage() {
   const [status, setStatus] = useState(null);
 
   const contact = siteContent?.contact;
-  const safeMapUrl =
-    contact?.mapEmbedUrl && /^https:\/\//i.test(contact.mapEmbedUrl)
-      ? contact.mapEmbedUrl
-      : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -76,18 +73,7 @@ export default function ContactPage() {
             </ul>
           </div>
 
-          {safeMapUrl && (
-            <div className="overflow-hidden rounded-xl border border-gov-border aspect-[16/10] bg-slate-100">
-              <iframe
-                src={safeMapUrl}
-                title={t('footer.locationMap')}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full border-0"
-                allowFullScreen
-              />
-            </div>
-          )}
+          <LocationMap contact={contact} aspectClass="aspect-[16/10]" />
         </div>
 
         {/* Contact Form */}

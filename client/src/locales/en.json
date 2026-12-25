@@ -89,7 +89,10 @@
     "phone": "Phone",
     "email": "Email",
     "officeHours": "Office Hours",
-    "locationMap": "Map"
+    "locationMap": "Map",
+    "openInMaps": "Open in Google Maps",
+    "mapPlaceholder": "[Add map link from the admin dashboard]",
+    "mapEmbedPending": "Embedded map URL is not configured yet."
   },
   "pages": {
     "comingSoon": "This page will be completed in Phase 4.",

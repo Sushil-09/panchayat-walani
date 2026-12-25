@@ -50,6 +50,7 @@ const siteContentSchema = new mongoose.Schema(
       email: { type: String, trim: true, default: '' },
       officeHours: { type: localizedStringSchema, required: true },
       mapEmbedUrl: { type: String, trim: true, default: '' },
+      mapUrl: { type: String, trim: true, default: '' },
     },
     lastUpdatedAt: { type: Date, default: Date.now },
   },

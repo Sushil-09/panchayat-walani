@@ -89,7 +89,10 @@
     "phone": "दूरध्वनी",
     "email": "ईमेल",
     "officeHours": "कार्यालयीन वेळ",
-    "locationMap": "नकाशा"
+    "locationMap": "नकाशा",
+    "openInMaps": "Google Maps वर उघडा",
+    "mapPlaceholder": "[नकाशा लिंक प्रशासन पॅनेलमधून जोडा]",
+    "mapEmbedPending": "एम्बेडेड नकाशा लिंक अद्याप जोडलेली नाही."
   },
   "pages": {
     "comingSoon": "हे पृष्ठ पुढील टप्प्यात (Phase 4) पूर्ण केले जाईल.",

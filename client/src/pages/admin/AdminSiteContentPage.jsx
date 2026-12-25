@@ -289,9 +289,47 @@ export default function AdminSiteContentPage() {
                 </div>
               </div>
               <LocalizedInput label="Office Hours" name="ct-hrs" value={form.contact.officeHours} onChange={(officeHours) => setForm({ ...form, contact: { ...form.contact, officeHours } })} required />
+              <div className="space-y-2">
+                <label className="block text-sm font-medium">
+                  Google Maps Embed URL (optional)
+                </label>
+                <input
+                  type="text"
+                  value={form.contact.mapEmbedUrl || ''}
+                  onChange={(e) =>
+                    setForm({ ...form, contact: { ...form.contact, mapEmbedUrl: e.target.value } })
+                  }
+                  placeholder="https://www.google.com/maps/embed?pb=..."
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+                <p className="text-xs text-slate-600">
+                  Use the embed URL from Google Maps → Share → <strong>Embed a map</strong> (copy only the{' '}
+                  <code>src=&quot;...&quot;</code> URL starting with{' '}
+                  <code>https://www.google.com/maps/embed?</code>). Normal <code>/maps/place/</code> links are blocked in iframes.
+                </p>
+                {form.contact.mapEmbedUrl &&
+                  !/^https:\/\/(?:www\.)?google\.com\/maps\/embed(?:\?|\/)/i.test(
+                    form.contact.mapEmbedUrl.trim()
+                  ) && (
+                    <p className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
+                      This is not a Google Maps embed URL, so the iframe will stay hidden until replaced with a <code>/maps/embed?</code> URL. It will still work as the fallback link below the map.
+                    </p>
+                  )}
+              </div>
+
               <div>
-                <label className="block text-sm font-medium mb-1">Google Maps Embed URL (optional, must start with https://)</label>
-                <input type="text" value={form.contact.mapEmbedUrl || ''} onChange={(e) => setForm({ ...form, contact: { ...form.contact, mapEmbedUrl: e.target.value } })} placeholder="https://www.google.com/maps/embed?..." className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                <label className="block text-sm font-medium mb-1">
+                  Google Maps Place Link — fallback &quot;Open in Google Maps&quot; (optional)
+                </label>
+                <input
+                  type="text"
+                  value={form.contact.mapUrl || ''}
+                  onChange={(e) =>
+                    setForm({ ...form, contact: { ...form.contact, mapUrl: e.target.value } })
+                  }
+                  placeholder="https://www.google.com/maps/place/..."
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
               </div>
             </div>
           )}
