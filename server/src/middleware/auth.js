@@ -3,7 +3,6 @@ import { env } from '../config/env.js';
 import { Admin } from '../models/Admin.js';
 
 export const AUTH_COOKIE_NAME = 'gp_token';
-const JWT_ISSUER = 'gp-walani-api';
 
 export function getCookieOptions({ httpOnly = true, maxAgeMs } = {}) {
   // Requests are same-origin via the Vercel /api rewrite proxy in production
@@ -30,7 +29,7 @@ export function signAuthToken(admin) {
     env.JWT_SECRET,
     {
       expiresIn: env.JWT_EXPIRES_IN,
-      issuer: JWT_ISSUER,
+      issuer: env.JWT_ISSUER,
     }
   );
 }
@@ -56,7 +55,7 @@ export async function requireAdmin(req, res, next) {
 
     let payload;
     try {
-      payload = jwt.verify(token, env.JWT_SECRET, { issuer: JWT_ISSUER });
+      payload = jwt.verify(token, env.JWT_SECRET, { issuer: env.JWT_ISSUER });
     } catch (err) {
       const expired = err.name === 'TokenExpiredError';
       return res.status(401).json({

@@ -1,18 +1,32 @@
 import { z } from 'zod';
-import { isSafeUrl } from '../utils/sanitize.js';
+import { isSafeUrl, sanitizePlainText } from '../utils/sanitize.js';
+
+const plainTextOptional = (max, label) =>
+  z
+    .string()
+    .optional()
+    .default('')
+    .transform((val) => sanitizePlainText(val))
+    .refine((val) => val.length <= max, {
+      message: `${label} must be ${max} characters or fewer.`,
+    });
+
+const plainTextRequired = (max, label) =>
+  z
+    .string()
+    .transform((val) => sanitizePlainText(val))
+    .refine((val) => val.length >= 1, {
+      message: `${label} is required.`,
+    })
+    .refine((val) => val.length <= max, {
+      message: `${label} must be ${max} characters or fewer.`,
+    });
 
 export const carouselUpdateSchema = z.object({
-  altText: z.object({
-    mr: z.string().trim().min(1, 'Alt text (Marathi) is required.').max(200),
-    en: z.string().trim().max(200).optional().default(''),
-  }),
-  caption: z
-    .object({
-      mr: z.string().trim().max(300).optional().default(''),
-      en: z.string().trim().max(300).optional().default(''),
-    })
-    .optional()
-    .default({ mr: '', en: '' }),
+  altTextMr: plainTextRequired(200, 'Alt text (Marathi)'),
+  altTextEn: plainTextOptional(200, 'Alt text (English)'),
+  captionMr: plainTextOptional(200, 'Caption (Marathi)'),
+  captionEn: plainTextOptional(200, 'Caption (English)'),
   linkUrl: z
     .string()
     .trim()

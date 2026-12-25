@@ -1,34 +1,13 @@
 import crypto from 'node:crypto';
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { Admin } from '../src/models/Admin.js';
 import { AuditLog } from '../src/models/AuditLog.js';
-
-dotenv.config();
-
-function parseArgs(argv) {
-  const args = {};
-  for (let i = 0; i < argv.length; i += 1) {
-    const token = argv[i];
-    if (!token.startsWith('--')) continue;
-    const withoutPrefix = token.slice(2);
-    const eqIndex = withoutPrefix.indexOf('=');
-    if (eqIndex !== -1) {
-      const key = withoutPrefix.slice(0, eqIndex);
-      const value = withoutPrefix.slice(eqIndex + 1);
-      args[key] = value;
-    } else {
-      const next = argv[i + 1];
-      if (next && !next.startsWith('--')) {
-        args[withoutPrefix] = next;
-        i += 1;
-      } else {
-        args[withoutPrefix] = 'true';
-      }
-    }
-  }
-  return args;
-}
+import {
+  confirmAction,
+  extractDbName,
+  loadCliEnv,
+  parseCliArgs,
+} from './cliHelper.js';
 
 function generateTempPassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
@@ -41,17 +20,23 @@ function generateTempPassword() {
 }
 
 async function run() {
-  const args = parseArgs(process.argv.slice(2));
+  const args = parseCliArgs(process.argv.slice(2));
   const email = String(args.email || '').trim().toLowerCase();
   const name = String(args.name || '').trim();
   const role = String(args.role || 'admin').trim().toLowerCase();
 
-  if (!process.env.MONGODB_URI) {
-    console.error('❌ MONGODB_URI is not set in environment / .env.');
+  let mongoUri;
+  try {
+    mongoUri = loadCliEnv(args);
+  } catch (err) {
+    console.error(`❌ ${err.message}`);
     process.exit(1);
   }
+
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    console.error('❌ Usage: npm run create-admin -- --email=name@example.com --name="Full Name" --role=admin');
+    console.error(
+      '❌ Usage: npm run create-admin -- --env-file=.env.village --email=name@example.com --name="Full Name" --role=admin'
+    );
     process.exit(1);
   }
   if (!name) {
@@ -63,9 +48,19 @@ async function run() {
     process.exit(1);
   }
 
+  const dbName = extractDbName(mongoUri);
+  console.log(`Target database: ${dbName}`);
+  const confirmed = await confirmAction(
+    `Create admin "${email}" in database "${dbName}"?`
+  );
+  if (!confirmed) {
+    console.log('Aborted.');
+    return;
+  }
+
   try {
     mongoose.set('strictQuery', true);
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(mongoUri);
 
     const existing = await Admin.findOne({ email }).lean();
     if (existing) {
@@ -97,6 +92,7 @@ async function run() {
 
     console.log('');
     console.log('✅ Admin account created successfully.');
+    console.log(`   Database:           ${dbName}`);
     console.log(`   Name:               ${admin.name}`);
     console.log(`   Email:              ${admin.email}`);
     console.log(`   Role:               ${admin.role}`);

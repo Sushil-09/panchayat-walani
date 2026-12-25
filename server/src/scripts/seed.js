@@ -1,9 +1,12 @@
-import dotenv from 'dotenv';
-import { connectDB, disconnectDB } from '../config/db.js';
+import mongoose from 'mongoose';
 import { Admin } from '../models/Admin.js';
 import { SiteContent } from '../models/SiteContent.js';
-
-dotenv.config();
+import {
+  confirmAction,
+  extractDbName,
+  loadCliEnv,
+  parseCliArgs,
+} from '../../scripts/cliHelper.js';
 
 async function seedAdmin() {
   const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
@@ -15,33 +18,45 @@ async function seedAdmin() {
     return;
   }
 
-  if (password.length < 8) {
-    throw new Error('SEED_ADMIN_PASSWORD must be at least 8 characters long.');
+  if (password.length < 10) {
+    throw new Error('SEED_ADMIN_PASSWORD must be at least 10 characters long.');
   }
 
   const existing = await Admin.findOne({ email });
   if (existing) {
-    console.log(`ℹ️  Admin already exists (${email}). Skipping.`);
+    console.log(`ℹ️  Admin already exists (${email}). Skipping without overwriting.`);
     return;
   }
 
   const passwordHash = await Admin.hashPassword(password);
-  await Admin.create({ name, email, passwordHash, role: 'admin' });
+  await Admin.create({
+    name,
+    email,
+    passwordHash,
+    role: 'admin',
+    isActive: true,
+    mustChangePassword: false,
+  });
   console.log(`✅ Created initial admin account: ${email}`);
 }
 
 async function seedSiteContent() {
   const existing = await SiteContent.findOne({ key: 'main' });
   if (existing) {
-    console.log('ℹ️  SiteContent (main) already exists. Skipping.');
+    console.log('ℹ️  SiteContent (main) already exists. Skipping without overwriting.');
     return;
   }
+
+  const villageNameMr =
+    process.env.SEED_VILLAGE_NAME_MR?.trim() || '[ग्रामपंचायतीचे नाव]';
+  const villageNameEn =
+    process.env.SEED_VILLAGE_NAME_EN?.trim() || '[Gram Panchayat Name]';
 
   await SiteContent.create({
     key: 'main',
     villageName: {
-      mr: 'ग्रामपंचायत वलनी',
-      en: 'Gram Panchayat Walani',
+      mr: villageNameMr,
+      en: villageNameEn,
     },
     tagline: {
       mr: '[ता. ..., जि. ..., महाराष्ट्र]',
@@ -50,8 +65,8 @@ async function seedSiteContent() {
     logo: null,
     about: {
       shortSummary: {
-        mr: '[ग्रामपंचायत वलनी विषयी संक्षिप्त माहिती प्रशासन पॅनेलमधून अद्ययावत करा.]',
-        en: '[Add a short introduction about Gram Panchayat Walani from the admin dashboard.]',
+        mr: '[ग्रामपंचायतीविषयी संक्षिप्त माहिती प्रशासन पॅनेलमधून अद्ययावत करा.]',
+        en: '[Add a short introduction about this Gram Panchayat from the admin dashboard.]',
       },
       fullBody: {
         mr: '<p>[गावाची सविस्तर माहिती, इतिहास आणि भौगोलिक तपशील प्रशासन पॅनेलमधून येथे प्रविष्ट करा.]</p>',
@@ -110,8 +125,8 @@ async function seedSiteContent() {
     ],
     contact: {
       address: {
-        mr: '[ग्रामपंचायत कार्यालय पत्ता, वलनी, ता. ..., जि. ..., पिन - ...]',
-        en: '[Gram Panchayat Office Address, Walani, Tal. ..., Dist. ..., PIN - ...]',
+        mr: '[ग्रामपंचायत कार्यालय पत्ता, ता. ..., जि. ..., पिन - ...]',
+        en: '[Gram Panchayat Office Address, Tal. ..., Dist. ..., PIN - ...]',
       },
       phone: '[फोन क्रमांक]',
       email: '[ईमेल पत्ता]',
@@ -128,8 +143,28 @@ async function seedSiteContent() {
 }
 
 async function run() {
+  const args = parseCliArgs(process.argv.slice(2));
+  let mongoUri;
   try {
-    await connectDB();
+    mongoUri = loadCliEnv(args);
+  } catch (err) {
+    console.error(`❌ ${err.message}`);
+    process.exit(1);
+  }
+
+  const dbName = extractDbName(mongoUri);
+  console.log(`Target database: ${dbName}`);
+  const confirmed = await confirmAction(
+    `Proceed with seeding database "${dbName}" (existing records will NOT be overwritten)?`
+  );
+  if (!confirmed) {
+    console.log('Aborted.');
+    return;
+  }
+
+  try {
+    mongoose.set('strictQuery', true);
+    await mongoose.connect(mongoUri);
     await seedAdmin();
     await seedSiteContent();
     console.log('✅ Seed complete.');
@@ -137,7 +172,7 @@ async function run() {
     console.error('❌ Seed failed:', err.message);
     process.exitCode = 1;
   } finally {
-    await disconnectDB();
+    await mongoose.disconnect();
   }
 }
 

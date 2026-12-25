@@ -1,11 +1,13 @@
 import mongoose from 'mongoose';
-import { localizedOptionalSchema, localizedStringSchema, mediaAssetSchema } from './shared.js';
+import { mediaAssetSchema } from './shared.js';
 
 const carouselSlideSchema = new mongoose.Schema(
   {
     image: { type: mediaAssetSchema, required: true },
-    altText: { type: localizedStringSchema, required: true },
-    caption: { type: localizedOptionalSchema, default: () => ({ mr: '', en: '' }) },
+    altTextMr: { type: String, trim: true, maxlength: 200, required: true },
+    altTextEn: { type: String, trim: true, maxlength: 200, default: '' },
+    captionMr: { type: String, trim: true, maxlength: 200, default: '' },
+    captionEn: { type: String, trim: true, maxlength: 200, default: '' },
     linkUrl: { type: String, trim: true, default: '' },
     order: { type: Number, default: 0 },
     isVisible: { type: Boolean, default: true },

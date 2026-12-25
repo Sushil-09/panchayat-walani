@@ -1,6 +1,8 @@
-# ग्रामपंचायत वलनी (Gram Panchayat Walani) Website
+# Gram Panchayat Website (Reusable Template)
 
-A production-ready, mobile-first bilingual (Marathi default, English toggle) website and admin dashboard for **Gram Panchayat Walani**, Maharashtra, India.
+A production-ready, reusable, mobile-first bilingual (Marathi default, English toggle) website and admin dashboard for Gram Panchayats in Maharashtra, India.
+
+> Deploying for a new village or migrating **Walani**? See **[DEPLOY_NEW_VILLAGE.md](DEPLOY_NEW_VILLAGE.md)** for the full setup checklist and migration env vars.
 
 - **Public website:** Government-portal layout with carousel, pausable latest updates strip, office bearers, village summary & figures, tabbed notices (`सूचना / निविदा / भरती`), helplines & important links, photo gallery with lightbox, schemes, citizen services, and contact form.
 - **Admin dashboard (`/admin`):** Lazy-loaded (never downloaded by public visitors) and unlinked from the public website. Allows non-technical staff to manage all content without touching code.
@@ -22,10 +24,12 @@ A production-ready, mobile-first bilingual (Marathi default, English toggle) web
 ```text
 panchayat_website/
 ├── client/          # React + Vite + Tailwind frontend (deploy to Vercel)
-│   ├── vercel.json  # SPA rewrites + security headers
+│   ├── vercel.ts    # /api proxy rewrite (from API_ORIGIN), SPA fallback & headers
 │   └── .env.example
 ├── server/          # Node.js + Express + Mongoose API (deploy to Render)
+│   ├── scripts/     # createAdmin.js, disableAdmin.js, cliHelper.js
 │   └── .env.example
+├── DEPLOY_NEW_VILLAGE.md
 └── README.md
 ```
 

@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getEnvVillageName } from '../../utils/site.js';
 
 export default function AdminLayout() {
   const { admin, logout } = useAuth();
-  const { t, toggleLanguage } = useLanguage();
+  const { t, lang, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -85,7 +86,7 @@ export default function AdminLayout() {
       <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-gov-indigo text-white shrink-0">
         <div className="border-b border-white/15 px-5 py-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-gov-saffronLight">
-            {t('site.panchayatName')}
+            {getEnvVillageName(lang, t('site.panchayatName'))}
           </p>
           <h1 className="mt-0.5 text-lg font-bold">{t('admin.title')}</h1>
         </div>

@@ -1,11 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { publicApi } from '../api/publicApi.js';
+import { useLanguage } from './LanguageContext.jsx';
 
 const SiteContentContext = createContext(null);
 
 export function SiteContentProvider({ children }) {
+  const { setSiteVillageName } = useLanguage();
   const [siteContent, setSiteContent] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (siteContent?.villageName) {
+      setSiteVillageName(siteContent.villageName);
+    }
+  }, [siteContent?.villageName, setSiteVillageName]);
 
   const refreshSiteContent = useCallback(async () => {
     try {

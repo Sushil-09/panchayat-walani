@@ -13,7 +13,7 @@ export default function AboutFiguresSection({ siteContent }) {
 
   const summary = siteContent?.about?.shortSummary
     ? pickLocalized(siteContent.about.shortSummary)
-    : '[ग्रामपंचायत वलनी विषयी संक्षिप्त माहिती प्रशासन पॅनेलमधून अद्ययावत करा.]';
+    : '[ग्रामपंचायतीविषयी संक्षिप्त माहिती प्रशासन पॅनेलमधून अद्ययावत करा.]';
 
   const figures = (siteContent?.figures || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 

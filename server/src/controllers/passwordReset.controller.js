@@ -8,6 +8,7 @@ import { sendMail } from '../services/mailer.js';
 import { checkPasswordPolicy } from '../utils/passwordPolicy.js';
 import { getClientIp } from '../middleware/rateLimit.js';
 import { AUTH_COOKIE_NAME, getCookieOptions } from '../middleware/auth.js';
+import { getVillageIdentity } from '../utils/siteMeta.js';
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 const RESET_TOKEN_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
@@ -104,16 +105,17 @@ export async function forgotPassword(req, res, next) {
         used: false,
       });
 
-      const subject = 'पासवर्ड रीसेट OTP | Password Reset OTP — Gram Panchayat Walani';
+      const village = await getVillageIdentity();
+      const subject = `पासवर्ड रीसेट OTP | Password Reset OTP — ${village.en}`;
       const text = [
-        'ग्रामपंचायत वलनी — प्रशासन पॅनेल पासवर्ड रीसेट OTP',
+        `${village.mr} — प्रशासन पॅनेल पासवर्ड रीसेट OTP`,
         '',
         `तुमचा ६-अंकी OTP: ${otp}`,
         'हा OTP १० मिनिटांत कालबाह्य होईल.',
         'तुम्ही ही विनंती केली नसल्यास, कृपया हा ईमेल दुर्लक्षित करा.',
         '',
         '----------------------------------------',
-        'Gram Panchayat Walani — Admin Password Reset OTP',
+        `${village.en} — Admin Password Reset OTP`,
         '',
         `Your 6-digit OTP is: ${otp}`,
         'This OTP expires in 10 minutes.',
@@ -122,7 +124,7 @@ export async function forgotPassword(req, res, next) {
 
       const html = `
         <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #1f2937;">
-          <h2 style="color: #24146b;">ग्रामपंचायत वलनी / Gram Panchayat Walani</h2>
+          <h2 style="color: #24146b;">${village.mr} / ${village.en}</h2>
           <p>तुमचा ६-अंकी पासवर्ड रीसेट OTP खालीलप्रमाणे आहे:</p>
           <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #24146b; background: #f5f6fa; padding: 12px 16px; display: inline-block; border-radius: 6px;">${otp}</p>
           <p>हा OTP <strong>१० मिनिटांत</strong> कालबाह्य होईल. तुम्ही ही विनंती केली नसल्यास कृपया हा ईमेल दुर्लक्षित करा.</p>
@@ -133,7 +135,7 @@ export async function forgotPassword(req, res, next) {
       `;
 
       try {
-        await sendMail({ to: email, subject, text, html });
+        await sendMail({ to: email, subject, text, html, fromName: village.en });
       } catch (mailErr) {
         console.error('[MAILER] OTP delivery failed:', mailErr.message);
         await PasswordResetOtp.deleteOne({ _id: otpRecord._id });
@@ -290,7 +292,8 @@ export async function resetPassword(req, res, next) {
       note: 'password_reset_completed',
     });
 
-    const subject = 'पासवर्ड बदलला गेला | Password Changed — Gram Panchayat Walani';
+    const village = await getVillageIdentity();
+    const subject = `पासवर्ड बदलला गेला | Password Changed — ${village.en}`;
     const text = [
       'तुमचा पासवर्ड बदलण्यात आला आहे. जर हे तुम्ही केले नसेल, तर कृपया तात्काळ ग्रामपंचायत कार्यालयाशी संपर्क साधा.',
       '',
@@ -299,13 +302,13 @@ export async function resetPassword(req, res, next) {
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; color: #1f2937;">
-        <h2 style="color: #24146b;">ग्रामपंचायत वलनी / Gram Panchayat Walani</h2>
+        <h2 style="color: #24146b;">${village.mr} / ${village.en}</h2>
         <p>तुमचा प्रशासन पॅनेल पासवर्ड बदलण्यात आला आहे. जर हे तुम्ही केले नसेल, तर कृपया तात्काळ ग्रामपंचायत कार्यालयाशी संपर्क साधा.</p>
         <p>Your password was changed. If this wasn't you, contact the panchayat office immediately.</p>
       </div>
     `;
 
-    sendMail({ to: admin.email, subject, text, html }).catch((err) => {
+    sendMail({ to: admin.email, subject, text, html, fromName: village.en }).catch((err) => {
       console.error('[MAILER] Password change confirmation failed:', err.message);
     });
 

@@ -1,6 +1,7 @@
 import { ContactMessage } from '../models/ContactMessage.js';
 import { sanitizePlainText } from '../utils/sanitize.js';
 import { parsePagination } from '../utils/localize.js';
+import { getVillageIdentity } from '../utils/siteMeta.js';
 
 // Public contact form submission
 export async function submitContactMessage(req, res, next) {
@@ -13,8 +14,9 @@ export async function submitContactMessage(req, res, next) {
       subject: sanitizePlainText(subject),
       message: sanitizePlainText(message),
     });
+    const village = await getVillageIdentity();
     res.status(201).json({
-      message: 'Your message has been submitted. Thank you for contacting Gram Panchayat Walani.',
+      message: `Your message has been submitted. Thank you for contacting ${village.en}.`,
     });
   } catch (err) {
     next(err);

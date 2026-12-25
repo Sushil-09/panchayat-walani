@@ -6,6 +6,7 @@ import { GalleryPhoto } from '../models/GalleryPhoto.js';
 import { SiteContent } from '../models/SiteContent.js';
 import { escapeRegex } from '../utils/sanitize.js';
 import { parsePagination } from '../utils/localize.js';
+import { serializeCarouselSlide } from './carousel.controller.js';
 
 function sanitizeOfficeBearer(doc) {
   const obj = typeof doc.toJSON === 'function' ? doc.toJSON() : { ...doc };
@@ -26,6 +27,17 @@ export async function getPublicSiteContent(_req, res, next) {
   try {
     const content = await SiteContent.findOne({ key: 'main' }).lean();
     res.json({ siteContent: content || null });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listPublicCarousel(_req, res, next) {
+  try {
+    const slides = await CarouselSlide.find({ isVisible: true })
+      .sort({ order: 1, createdAt: 1 })
+      .lean();
+    res.json({ items: slides.map(serializeCarouselSlide) });
   } catch (err) {
     next(err);
   }
@@ -80,7 +92,7 @@ export async function getPublicHome(_req, res, next) {
 
     res.json({
       siteContent: siteContent || null,
-      carousel,
+      carousel: carousel.map(serializeCarouselSlide),
       latestNotices,
       noticesByCategory: {
         general: generalNotices,

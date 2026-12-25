@@ -3,12 +3,16 @@ node_modules/
 client/node_modules/
 server/node_modules/
 
-# Environment variables
+# Environment variables (ignore all real and per-village env files)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 client/.env
+client/.env.*
+!client/.env.example
 server/.env
+server/.env.*
+!server/.env.example
 
 # Build outputs
 client/dist/

@@ -2,10 +2,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getEnvVillageName } from '../../utils/site.js';
 import LazyImage from '../common/LazyImage.jsx';
+import CarouselCaptionOverlay from './CarouselCaptionOverlay.jsx';
+
+function resolveSlideCaption(slide, lang) {
+  if (!slide) return '';
+  const mr = (slide.captionMr ?? slide.caption?.mr ?? '').trim();
+  const en = (slide.captionEn ?? slide.caption?.en ?? '').trim();
+  if (lang === 'en' && en) return en;
+  return mr || en || '';
+}
+
+function resolveSlideAlt(slide, lang, fallback) {
+  if (!slide) return fallback;
+  const mr = (slide.altTextMr ?? slide.altText?.mr ?? '').trim();
+  const en = (slide.altTextEn ?? slide.altText?.en ?? '').trim();
+  if (lang === 'en' && en) return en;
+  return mr || en || fallback;
+}
 
 export default function HeroCarousel({ slides = [] }) {
-  const { t, pickLocalized } = useLanguage();
+  const { t, lang } = useLanguage();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -59,8 +77,12 @@ export default function HeroCarousel({ slides = [] }) {
   }
 
   const activeSlide = slides[current] || slides[0];
-  const captionText = pickLocalized(activeSlide.caption);
-  const altText = pickLocalized(activeSlide.altText, t('site.panchayatName'));
+  const captionText = resolveSlideCaption(activeSlide, lang);
+  const altText = resolveSlideAlt(
+    activeSlide,
+    lang,
+    getEnvVillageName(lang, t('site.panchayatName'))
+  );
   const hasLink = Boolean(activeSlide.linkUrl);
   const isInternalLink = hasLink && activeSlide.linkUrl.startsWith('/');
 
@@ -70,22 +92,23 @@ export default function HeroCarousel({ slides = [] }) {
       alt={altText}
       width={1400}
       eager={current === 0}
-      className="h-[220px] sm:h-[340px] lg:h-[420px] w-full object-cover"
+      className="block h-[260px] sm:h-[340px] lg:h-[420px] w-full object-cover"
     />
   );
 
   return (
     <section
       aria-roledescription="carousel"
-      aria-label={t('site.panchayatName')}
+      aria-label={getEnvVillageName(lang, t('site.panchayatName'))}
       className="relative bg-slate-900 overflow-hidden select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="relative w-full">
+      {/* Fixed height container so captions never shift carousel height */}
+      <div className="relative h-[260px] sm:h-[340px] lg:h-[420px] w-full overflow-hidden">
         {hasLink ? (
           isInternalLink ? (
-            <Link to={activeSlide.linkUrl} className="block">
+            <Link to={activeSlide.linkUrl} className="block h-full w-full">
               {slideMedia}
             </Link>
           ) : (
@@ -93,7 +116,7 @@ export default function HeroCarousel({ slides = [] }) {
               href={activeSlide.linkUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block"
+              className="block h-full w-full"
             >
               {slideMedia}
             </a>
@@ -102,15 +125,11 @@ export default function HeroCarousel({ slides = [] }) {
           slideMedia
         )}
 
-        {captionText && (
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 sm:px-8 pt-10 pb-8 sm:pb-10">
-            <div className="max-w-7xl mx-auto">
-              <p className="text-sm sm:text-lg font-semibold text-white drop-shadow max-w-3xl">
-                {captionText}
-              </p>
-            </div>
-          </div>
-        )}
+        {/* Renders nothing if captionText is empty */}
+        <CarouselCaptionOverlay
+          captionText={captionText}
+          animateKey={`${activeSlide._id}-${lang}`}
+        />
       </div>
 
       {count > 1 && (
@@ -119,7 +138,7 @@ export default function HeroCarousel({ slides = [] }) {
             type="button"
             onClick={prev}
             aria-label={t('home.prevSlide')}
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-2 text-white hover:bg-black/80 transition"
+            className="absolute left-2 sm:left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/55 p-2 text-white hover:bg-black/80 transition"
           >
             <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
           </button>
@@ -128,12 +147,14 @@ export default function HeroCarousel({ slides = [] }) {
             type="button"
             onClick={next}
             aria-label={t('home.nextSlide')}
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-2 text-white hover:bg-black/80 transition"
+            className="absolute right-2 sm:right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/55 p-2 text-white hover:bg-black/80 transition"
           >
             <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
           </button>
 
-          <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-2 px-4">
+          {/* Controls sit bottom-center on mobile (caption clears above them)
+              and bottom-right on desktop (completely clear of bottom-left caption). */}
+          <div className="absolute bottom-2.5 inset-x-0 md:inset-x-auto md:right-6 md:bottom-4 z-20 flex items-center justify-center md:justify-end gap-2 px-4 md:px-0">
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { apiRequest, ensureCsrfToken } from '../../api/client.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getEnvVillageName } from '../../utils/site.js';
 
 function formatCountdown(seconds) {
   const s = Math.max(0, seconds);
@@ -22,7 +23,7 @@ function getPasswordStrength(password = '', email = '') {
 }
 
 export default function AdminForgotPasswordPage() {
-  const { t, toggleLanguage } = useLanguage();
+  const { t, lang, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
 
   // Keep email, OTP, and resetToken strictly in component memory — never in URL.
@@ -145,7 +146,7 @@ export default function AdminForgotPasswordPage() {
         <div className="flex items-start justify-between mb-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gov-saffron">
-              {t('site.panchayatName')}
+              {getEnvVillageName(lang, t('site.panchayatName'))}
             </p>
             <h1 className="text-2xl font-bold text-gov-indigo mt-1">
               {step === 3 ? t('admin.resetTitle') : t('admin.forgotTitle')}

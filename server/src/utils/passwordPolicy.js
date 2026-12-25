@@ -18,7 +18,6 @@ const COMMON_PASSWORDS = new Set([
   'changeme123!',
   'maharashtra',
   'panchayat123',
-  'walani1234',
   'iloveyou123',
   'abc1234567',
 ]);

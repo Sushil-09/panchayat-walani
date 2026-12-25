@@ -3,6 +3,7 @@ import {
   getPublicHome,
   getPublicNoticeById,
   getPublicSiteContent,
+  listPublicCarousel,
   listPublicNotices,
 } from '../controllers/public.controller.js';
 import { listPublicOfficeBearers } from '../controllers/officeBearer.controller.js';
@@ -19,6 +20,7 @@ const router = Router();
 
 router.get('/site-content', getPublicSiteContent);
 router.get('/home', getPublicHome);
+router.get('/carousel', listPublicCarousel);
 router.get('/notices', listPublicNotices);
 router.get('/notices/:id', getPublicNoticeById);
 router.get('/office-bearers', listPublicOfficeBearers);

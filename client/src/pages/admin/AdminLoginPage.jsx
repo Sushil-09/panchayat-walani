@@ -3,10 +3,11 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ensureCsrfToken } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getEnvVillageName } from '../../utils/site.js';
 
 export default function AdminLoginPage() {
   const { isAuthenticated, admin, loading, login } = useAuth();
-  const { t, toggleLanguage } = useLanguage();
+  const { t, lang, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -65,7 +66,7 @@ export default function AdminLoginPage() {
         <div className="flex items-start justify-between mb-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gov-saffron">
-              {t('site.panchayatName')}
+              {getEnvVillageName(lang, t('site.panchayatName'))}
             </p>
             <h1 className="text-2xl font-bold text-gov-indigo mt-1">{t('admin.loginTitle')}</h1>
           </div>

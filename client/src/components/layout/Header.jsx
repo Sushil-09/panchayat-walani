@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, Landmark } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
+import { getEnvVillageName } from '../../utils/site.js';
 import LazyImage from '../common/LazyImage.jsx';
 
 export default function Header() {
-  const { t, pickLocalized } = useLanguage();
+  const { t, lang, pickLocalized } = useLanguage();
   const { siteContent } = useSiteContent();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -20,7 +21,7 @@ export default function Header() {
 
   const villageTitle = siteContent?.villageName
     ? pickLocalized(siteContent.villageName)
-    : t('site.panchayatName');
+    : getEnvVillageName(lang, t('site.panchayatName'));
   const tagline = siteContent?.tagline ? pickLocalized(siteContent.tagline) : '';
 
   return (

@@ -1,9 +1,9 @@
 {
-  "name": "gp-walani-server",
+  "name": "gram-panchayat-server",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Backend REST API for Gram Panchayat Walani website",
+  "description": "Reusable backend REST API for Gram Panchayat websites",
   "main": "src/index.js",
   "engines": {
     "node": ">=20.0.0"

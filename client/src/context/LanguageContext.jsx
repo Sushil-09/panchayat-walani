@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import mr from '../locales/mr.json';
 import en from '../locales/en.json';
+import { getEnvVillageName } from '../utils/site.js';
 
 const TRANSLATIONS = { mr, en };
-const STORAGE_KEY = 'gp_walani_lang';
+const STORAGE_KEY = 'gp_portal_lang';
 
 const LanguageContext = createContext(null);
 
@@ -21,18 +22,25 @@ export function LanguageProvider({ children }) {
     }
   });
 
+  const [siteVillageName, setSiteVillageName] = useState(null);
+
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title =
-      lang === 'en'
-        ? 'Gram Panchayat Walani | Government of Maharashtra'
-        : 'ग्रामपंचायत वलनी | महाराष्ट्र शासन';
+    const govTitle = TRANSLATIONS[lang]?.site?.govTitle || TRANSLATIONS.mr.site.govTitle;
+    const fallbackVillage = getEnvVillageName(lang, TRANSLATIONS[lang]?.site?.panchayatName);
+    const villageTitle =
+      siteVillageName && typeof siteVillageName === 'object'
+        ? (lang === 'en' && siteVillageName.en?.trim()) ||
+          siteVillageName.mr?.trim() ||
+          fallbackVillage
+        : fallbackVillage;
+    document.title = `${villageTitle} | ${govTitle}`;
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       // Ignore storage errors
     }
-  }, [lang]);
+  }, [lang, siteVillageName]);
 
   const toggleLanguage = useCallback(() => {
     setLang((prev) => (prev === 'mr' ? 'en' : 'mr'));
@@ -60,7 +68,7 @@ export function LanguageProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ lang, setLang, toggleLanguage, t, pickLocalized }),
+    () => ({ lang, setLang, toggleLanguage, t, pickLocalized, setSiteVillageName }),
     [lang, toggleLanguage, t, pickLocalized]
   );
 

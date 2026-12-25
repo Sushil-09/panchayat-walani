@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Clock, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
 import { formatDate } from '../../utils/date.js';
+import { getEnvVillageName } from '../../utils/site.js';
 
 export default function Footer() {
   const { t, lang, pickLocalized } = useLanguage();
@@ -126,7 +127,7 @@ export default function Footer() {
             © {new Date().getFullYear()}{' '}
             {siteContent?.villageName
               ? pickLocalized(siteContent.villageName)
-              : t('site.panchayatName')}
+              : getEnvVillageName(lang, t('site.panchayatName'))}
           </span>
           {siteContent?.lastUpdatedAt && (
             <span>

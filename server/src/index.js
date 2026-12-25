@@ -7,7 +7,7 @@ async function bootstrap() {
   const app = createApp();
 
   const server = app.listen(env.PORT, () => {
-    console.log(`🚀 Gram Panchayat Walani API running on port ${env.PORT} (${env.NODE_ENV})`);
+    console.log(`🚀 Gram Panchayat API running on port ${env.PORT} (${env.NODE_ENV})`);
   });
 
   const shutdown = async (signal) => {

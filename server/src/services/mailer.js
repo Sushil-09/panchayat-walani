@@ -7,15 +7,18 @@ const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
  * Render free tier blocks outbound SMTP ports, so all mail goes over HTTPS.
  * To swap providers later (e.g. Resend), replace only the fetch block below.
  */
-export async function sendMail({ to, subject, text, html }) {
+export async function sendMail({ to, subject, text, html, fromName }) {
   if (!to || !subject) {
     throw new Error('sendMail requires "to" and "subject".');
   }
+
+  const senderName = (fromName || env.MAIL_FROM_NAME || 'Gram Panchayat').trim();
 
   if (!env.MAIL_API_KEY) {
     if (!env.isProd) {
       console.log('────────────────────────────────────────');
       console.log('[MAILER - DEV CONSOLE FALLBACK]');
+      console.log(`From: ${senderName}`);
       console.log(`To: ${to}`);
       console.log(`Subject: ${subject}`);
       console.log(text || html || '');
@@ -38,7 +41,7 @@ export async function sendMail({ to, subject, text, html }) {
     },
     body: JSON.stringify({
       sender: {
-        name: env.MAIL_FROM_NAME || 'Gram Panchayat Walani',
+        name: senderName,
         email: env.MAIL_FROM_EMAIL,
       },
       to: [{ email: to }],
