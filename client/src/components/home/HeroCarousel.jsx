@@ -83,6 +83,7 @@ export default function HeroCarousel({ slides = [] }) {
     lang,
     getEnvVillageName(lang, t('site.panchayatName'))
   );
+  const isFirstSlide = current === 0;
   const hasLink = Boolean(activeSlide.linkUrl);
   const isInternalLink = hasLink && activeSlide.linkUrl.startsWith('/');
 
@@ -90,9 +91,12 @@ export default function HeroCarousel({ slides = [] }) {
     <LazyImage
       src={activeSlide.image?.url}
       alt={altText}
-      width={1400}
-      eager={current === 0}
-      className="block h-[260px] sm:h-[340px] lg:h-[420px] w-full object-cover"
+      width={1600}
+      imgWidth={activeSlide.image?.width}
+      imgHeight={activeSlide.image?.height}
+      eager={isFirstSlide}
+      fetchpriority={isFirstSlide ? 'high' : undefined}
+      className="carousel-image"
     />
   );
 
@@ -100,15 +104,16 @@ export default function HeroCarousel({ slides = [] }) {
     <section
       aria-roledescription="carousel"
       aria-label={getEnvVillageName(lang, t('site.panchayatName'))}
-      className="relative bg-slate-900 overflow-hidden select-none"
+      className="relative border-y border-gov-border shadow-sm overflow-hidden select-none"
+      style={{ backgroundColor: 'var(--carousel-bg)' }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Fixed height container so captions never shift carousel height */}
-      <div className="relative h-[260px] sm:h-[340px] lg:h-[420px] w-full overflow-hidden">
+      {/* Responsive fixed-height frame with white background so photos never crop or cause layout jumps */}
+      <div className="carousel-frame">
         {hasLink ? (
           isInternalLink ? (
-            <Link to={activeSlide.linkUrl} className="block h-full w-full">
+            <Link to={activeSlide.linkUrl} className="flex h-full w-full items-center justify-center">
               {slideMedia}
             </Link>
           ) : (
@@ -116,7 +121,7 @@ export default function HeroCarousel({ slides = [] }) {
               href={activeSlide.linkUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block h-full w-full"
+              className="flex h-full w-full items-center justify-center"
             >
               {slideMedia}
             </a>
@@ -125,7 +130,7 @@ export default function HeroCarousel({ slides = [] }) {
           slideMedia
         )}
 
-        {/* Renders nothing if captionText is empty */}
+        {/* Solid semi-transparent dark panel pinned bottom-left; renders nothing if captionText is empty */}
         <CarouselCaptionOverlay
           captionText={captionText}
           animateKey={`${activeSlide._id}-${lang}`}
@@ -138,7 +143,7 @@ export default function HeroCarousel({ slides = [] }) {
             type="button"
             onClick={prev}
             aria-label={t('home.prevSlide')}
-            className="absolute left-2 sm:left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/55 p-2 text-white hover:bg-black/80 transition"
+            className="absolute left-2 sm:left-4 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/40 bg-slate-900/75 p-2 text-white shadow-md hover:bg-slate-900/95 transition"
           >
             <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
           </button>
@@ -147,20 +152,19 @@ export default function HeroCarousel({ slides = [] }) {
             type="button"
             onClick={next}
             aria-label={t('home.nextSlide')}
-            className="absolute right-2 sm:right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/55 p-2 text-white hover:bg-black/80 transition"
+            className="absolute right-2 sm:right-4 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/40 bg-slate-900/75 p-2 text-white shadow-md hover:bg-slate-900/95 transition"
           >
             <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
           </button>
 
-          {/* Controls sit bottom-center on mobile (caption clears above them)
-              and bottom-right on desktop (completely clear of bottom-left caption). */}
+          {/* Controls use dark translucent backgrounds/pill so they stay visible on white borders */}
           <div className="absolute bottom-2.5 inset-x-0 md:inset-x-auto md:right-6 md:bottom-4 z-20 flex items-center justify-center md:justify-end gap-2 px-4 md:px-0">
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? t('home.play') : t('home.pause')}
               aria-pressed={paused}
-              className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white hover:bg-black/85"
+              className="inline-flex items-center gap-1 rounded-full border border-white/40 bg-slate-900/75 px-2.5 py-1 text-xs font-medium text-white shadow-md hover:bg-slate-900/95"
             >
               {paused ? (
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -172,7 +176,11 @@ export default function HeroCarousel({ slides = [] }) {
               </span>
             </button>
 
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Slide indicators">
+            <div
+              className="flex items-center gap-1.5 rounded-full border border-white/30 bg-slate-900/65 px-2.5 py-1.5 shadow-md"
+              role="tablist"
+              aria-label="Slide indicators"
+            >
               {slides.map((s, idx) => (
                 <button
                   key={s._id}
@@ -182,7 +190,7 @@ export default function HeroCarousel({ slides = [] }) {
                   aria-label={`Slide ${idx + 1}`}
                   onClick={() => setCurrent(idx)}
                   className={`h-2.5 rounded-full transition-all ${
-                    idx === current ? 'w-6 bg-gov-saffronLight' : 'w-2.5 bg-white/60 hover:bg-white'
+                    idx === current ? 'w-6 bg-gov-saffronLight' : 'w-2.5 bg-white/75 hover:bg-white'
                   }`}
                 />
               ))}

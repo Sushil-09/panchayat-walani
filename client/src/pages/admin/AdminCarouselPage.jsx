@@ -94,19 +94,20 @@ function SlideLivePreview({ imageUrl, altText, captionMr, captionEn, t, defaultL
         </div>
       </div>
 
-      {/* Exact visual match of the homepage carousel */}
+      {/* Exact visual match of the homepage carousel (contain + white background) */}
       <div className="flex justify-center bg-slate-200/70 rounded-md p-2 overflow-hidden">
         <div
-          className={`relative w-full overflow-hidden rounded bg-slate-900 ${
+          className={`relative w-full overflow-hidden rounded border border-gov-border shadow-sm flex items-center justify-center ${
             viewport === 'mobile'
-              ? 'max-w-[360px] h-[240px] carousel-preview-mobile'
+              ? 'max-w-[360px] h-[220px] carousel-preview-mobile'
               : 'h-[240px] sm:h-[260px] carousel-preview-desktop'
           }`}
+          style={{ backgroundColor: 'var(--carousel-bg)' }}
         >
           <img
             src={imageUrl}
             alt={altText || 'Preview'}
-            className="block h-full w-full object-cover"
+            className="carousel-image"
           />
           <CarouselCaptionOverlay
             captionText={effectiveCaption}
@@ -295,6 +296,7 @@ export default function AdminCarouselPage() {
       <div className="rounded-xl border-2 border-dashed border-gov-indigo/30 bg-white p-6 text-center">
         <Upload className="mx-auto h-8 w-8 text-gov-indigo" aria-hidden="true" />
         <p className="mt-2 text-sm text-slate-700">{t('admin.uploadHint')}</p>
+        <p className="mt-1 text-xs text-slate-500">{t('admin.uploadContainHint')}</p>
         <input
           ref={fileInputRef}
           type="file"
@@ -353,11 +355,21 @@ export default function AdminCarouselPage() {
                   dragIndex === index ? 'border-gov-saffron opacity-75' : 'border-gov-border'
                 } ${!draft.isVisible ? 'bg-slate-50' : ''}`}
               >
-                {/* Slide Summary Header */}
+                {/* Slide Summary Header with uncropped thumbnail */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-slate-400" aria-hidden="true" />
                     <span className="text-sm font-bold text-gov-indigo shrink-0">#{index + 1}</span>
+                    <div
+                      className="h-12 w-20 shrink-0 rounded border border-gov-border overflow-hidden flex items-center justify-center"
+                      style={{ backgroundColor: 'var(--carousel-bg)' }}
+                    >
+                      <img
+                        src={slide.image?.url}
+                        alt={draft.altTextMr || 'Slide thumbnail'}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
                     {savedCaption ? (
                       <>
                         <span className="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800">

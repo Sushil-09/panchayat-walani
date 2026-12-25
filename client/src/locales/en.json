@@ -173,6 +173,7 @@
     "deleteNoticeConfirm": "This notice and any attached PDF will be permanently deleted.",
     "uploadImages": "Upload Images",
     "uploadHint": "Select one or more JPG, PNG, or WebP images (max 5 MB each).",
+    "uploadContainHint": "Photos are shown in full without cropping. Landscape photos around 16:7 look best.",
     "uploading": "Uploading...",
     "dragHint": "Drag slides to reorder, or use the Move Up / Move Down buttons.",
     "altText": "Image description (Alt Text)",

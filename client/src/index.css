@@ -4,6 +4,7 @@
 
 :root {
   --font-scale: 1;
+  --carousel-bg: #ffffff;
   --carousel-overlay-rgb: 10, 45, 30;
 }
 
@@ -86,58 +87,69 @@ html.high-contrast select {
   top: 0.5rem;
 }
 
-/* Carousel floating caption overlay */
-.carousel-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to right,
-    rgba(var(--carousel-overlay-rgb), 0.85) 0%,
-    rgba(var(--carousel-overlay-rgb), 0.55) 35%,
-    rgba(var(--carousel-overlay-rgb), 0) 60%
-  );
+/* Carousel frame & uncropped image sizing */
+.carousel-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 45vw, 520px);
+  background-color: var(--carousel-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+.carousel-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Carousel floating caption panel (readable on both photos and white letterbox borders) */
 .carousel-caption-wrap {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
-  max-width: 45%;
-  padding: 2rem;
+  max-width: min(45%, 560px);
+  padding: 1.5rem;
   pointer-events: none;
   z-index: 10;
+}
+
+.carousel-caption-panel {
+  background-color: rgba(var(--carousel-overlay-rgb), 0.84);
+  border-radius: 0.5rem;
+  padding: 0.875rem 1.125rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
 .carousel-caption-text {
   margin: 0;
   color: #ffffff;
-  font-size: clamp(1rem, 1.6vw, 1.5rem);
-  line-height: 1.6;
+  font-size: clamp(0.95rem, 1.4vw, 1.35rem);
+  line-height: 1.55;
   font-weight: 500;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
-/* Mobile (< 768px): bottom gradient, full width, compact padding, max 3 lines */
+/* Mobile (< 768px): full-width bottom caption panel above controls, max 3 lines */
 @media (max-width: 767px) {
-  .carousel-overlay {
-    background: linear-gradient(
-      to top,
-      rgba(var(--carousel-overlay-rgb), 0.9) 0%,
-      rgba(var(--carousel-overlay-rgb), 0.55) 38%,
-      rgba(var(--carousel-overlay-rgb), 0) 62%
-    );
-  }
-
   .carousel-caption-wrap {
     max-width: 100%;
-    padding: 0 1rem 2.75rem 1rem;
+    padding: 0 0.75rem 3rem 0.75rem;
+  }
+
+  .carousel-caption-panel {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
   }
 
   .carousel-caption-text {
-    font-size: 0.9375rem;
-    line-height: 1.45;
+    font-size: 0.875rem;
+    line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -146,45 +158,37 @@ html.high-contrast select {
 }
 
 /* Forced desktop/mobile preview modes inside AdminCarouselPage */
-.carousel-preview-desktop .carousel-overlay {
-  background: linear-gradient(
-    to right,
-    rgba(var(--carousel-overlay-rgb), 0.85) 0%,
-    rgba(var(--carousel-overlay-rgb), 0.55) 35%,
-    rgba(var(--carousel-overlay-rgb), 0) 60%
-  );
+.carousel-preview-desktop .carousel-caption-wrap {
+  max-width: min(48%, 520px);
+  padding: 1.25rem;
 }
 
-.carousel-preview-desktop .carousel-caption-wrap {
-  max-width: 45%;
-  padding: 2rem;
+.carousel-preview-desktop .carousel-caption-panel {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
 }
 
 .carousel-preview-desktop .carousel-caption-text {
-  font-size: clamp(0.875rem, 1.25vw, 1.2rem);
-  line-height: 1.6;
+  font-size: clamp(0.85rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
 }
 
-.carousel-preview-mobile .carousel-overlay {
-  background: linear-gradient(
-    to top,
-    rgba(var(--carousel-overlay-rgb), 0.9) 0%,
-    rgba(var(--carousel-overlay-rgb), 0.55) 38%,
-    rgba(var(--carousel-overlay-rgb), 0) 62%
-  );
-}
-
 .carousel-preview-mobile .carousel-caption-wrap {
   max-width: 100%;
-  padding: 0 1rem 1rem 1rem;
+  padding: 0 0.75rem 0.75rem 0.75rem;
+}
+
+.carousel-preview-mobile .carousel-caption-panel {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
 }
 
 .carousel-preview-mobile .carousel-caption-text {
-  font-size: 0.9375rem;
-  line-height: 1.45;
+  font-size: 0.875rem;
+  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
